@@ -45,9 +45,33 @@ Standard électronique universel : rouge/noir pour alim, signaux SPI dans ordre 
 | GDO0 | 🟠 Orange | 15 | GPIO4 |
 | GDO2 | 🟣 Violet | 14 | GPIO2 |
 
+## Table complète — Target ESP32-C3 mini/SuperMini (=SPI2_HOST, GPIO hors strapping)
+
+⚠️ **Brochage écrit avant réception du matériel** (voir `docs/PORTING-C3.md`). La disponibilité
+physique exacte de ces GPIO dépend du revendeur de la carte C3 mini/SuperMini — à reconfirmer au
+multimètre/sérigraphie avant câblage définitif, comme déjà fait ci-dessus pour le M5Stack ATOM Lite.
+
+| Signal | Couleur | Pin E07 | Pin ESP32-C3 |
+|--------|---------|---------|--------------|
+| VCC | 🔴 Rouge | 9 | 3.3V |
+| GND | ⚫ Noir | 20 | GND |
+| MOSI | 🟡 Jaune | 17 | GPIO6 |
+| MISO | 🟢 Vert | 16 | GPIO5 |
+| SCK | 🔵 Bleu | 18 | GPIO4 |
+| CSN | ⚪ Blanc | 19 | GPIO7 |
+| GDO0 | 🟠 Orange | 15 | GPIO3 |
+| GDO2 (opt) | 🟣 Violet | 14 | GPIO10 |
+
+**GPIO volontairement évités sur cette cible** (voir `docs/PORTING-C3.md` pour le détail) :
+- GPIO2, GPIO8, GPIO9 : broches de strapping (lues au boot, mode de démarrage).
+- GPIO11-17 : réservées à la flash SPI interne sur les modules type ESP32-C3-MINI-1.
+- GPIO18, GPIO19 : USB natif (D-/D+), utilisé pour la console série.
+- GPIO20, GPIO21 : évités par prudence (retours d'expérience projets tiers, cf. `PORTING-C3.md`).
+
 **Compile flag** :
 - `CONFIG_OPENPROFALUX_TARGET_M5STACK=y` → M5Stack ATOM Lite
 - `CONFIG_OPENPROFALUX_TARGET_EXTERNAL=y` → ESP32 DevKit
+- `CONFIG_OPENPROFALUX_TARGET_C3=y` → ESP32-C3 mini/SuperMini (voir `firmware/sdkconfig.defaults.esp32c3`)
 
 ## Alimentation 3.3V (M5Stack ATOM Lite)
 

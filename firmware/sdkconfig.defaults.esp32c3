@@ -1,0 +1,13 @@
+# Surcharge sdkconfig specifique a la cible esp32c3 (mecanisme officiel ESP-IDF :
+# applique automatiquement APRES sdkconfig.defaults lors d'un `idf.py set-target esp32c3`,
+# sans toucher au fichier partage qui reste M5STACK par defaut pour l'ESP32 classique).
+
+# Selectionne le pinout C3 (voir hardware_config.h + docs/WIRING.md)
+CONFIG_OPENPROFALUX_TARGET_C3=y
+
+# Les cartes C3 mini/SuperMini utilisent l'USB natif du chip (USB Serial/JTAG)
+# plutot qu'un pont FTDI/CH340 externe sur UART0. A confirmer une fois le
+# materiel en main : si le moniteur serie ne repond pas apres flash, verifier
+# ce reglage en premier (cf. docs/PORTING-C3.md).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y

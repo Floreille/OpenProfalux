@@ -72,8 +72,52 @@
     #define LED_ACTIVE_HIGH           1
     #define LED_IS_WS2812             1
 
+#elif defined(CONFIG_OPENPROFALUX_TARGET_C3)
+
+    /* ─── Target ESP32-C3 mini/SuperMini générique ───
+     * Le C3 n'a qu'UN SEUL bus SPI généraliste (SPI2_HOST) : contrairement à
+     * l'ESP32 classique (VSPI_HOST/HSPI_HOST, cf. cibles ci-dessus) ou à l'ESP32-S3
+     * (SPI2_HOST/SPI3_HOST), SPI3_HOST n'existe pas sur cette puce. */
+    #define TARGET_NAME               "esp32c3"
+
+    /* GPIO choisis en évitant :
+     *  - 2, 8, 9  : broches de strapping, lues au boot (mode de démarrage). Un
+     *               câblage SPI dessus a déjà empêché le WiFi de démarrer sur
+     *               d'autres projets radio ESP32-C3 (cf. issue #454 ESPSomfy-RTS).
+     *  - 11 à 17  : réservées à la flash SPI interne sur les modules type
+     *               ESP32-C3-MINI-1 (non exposées sur la plupart des cartes mini).
+     *  - 18, 19   : USB natif (D-/D+), utilisé ici pour la console série
+     *               (CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG, cf. sdkconfig.defaults.esp32c3).
+     *  - 20, 21   : évitées par prudence — signalées comme non listées dans
+     *               certaines interfaces de config malgré un fonctionnement
+     *               physique correct (retour issue #523 ESPSomfy-RTS, C3-DevKitM-1).
+     * ATTENTION : la disponibilité physique exacte de ces GPIO dépend du
+     * revendeur de la carte C3 mini/SuperMini utilisée — à reconfirmer au
+     * multimètre/sérigraphie à réception du matériel avant câblage définitif
+     * (voir docs/WIRING.md). */
+    #define CC1101_SPI_HOST           SPI2_HOST
+    #define CC1101_PIN_SCK             4
+    #define CC1101_PIN_MISO            5
+    #define CC1101_PIN_MOSI            6
+    #define CC1101_PIN_CS              7
+    #define CC1101_PIN_GDO0            3  /* Interrupt data */
+    #define CC1101_PIN_GDO2           10  /* Debug (optional) */
+    #define CC1101_SPI_FREQ_HZ  4000000  /* prudent, aligné sur la cible M5Stack */
+
+    /* Optional debug buttons (=disabled by default, trigger via MQTT/HA) */
+    #define BTN_PIN_DEBUG_UP          -1
+    #define BTN_PIN_DEBUG_STOP        -1
+    #define BTN_PIN_DEBUG_DOWN        -1
+
+    /* LED status : NON câblée sur le GPIO de LED embarquée par défaut de
+     * certaines cartes C3 mini/SuperMini, car celle-ci est souvent sur GPIO8
+     * (=strapping, cf. ci-dessus). GPIO1 choisi par défaut, prudent mais sans
+     * LED visible tant que la carte réelle n'a pas été identifiée. */
+    #define LED_PIN                    1
+    #define LED_ACTIVE_HIGH           1
+
 #else
-    #error "Please select CONFIG_OPENPROFALUX_TARGET_EXTERNAL or CONFIG_OPENPROFALUX_TARGET_M5STACK"
+    #error "Please select CONFIG_OPENPROFALUX_TARGET_EXTERNAL, CONFIG_OPENPROFALUX_TARGET_M5STACK or CONFIG_OPENPROFALUX_TARGET_C3"
 #endif
 
 /* ═══════════════════════════════════════════════════════════════
